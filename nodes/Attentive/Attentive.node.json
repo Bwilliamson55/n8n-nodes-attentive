@@ -1,6 +1,6 @@
 {
-	"node": "n8n-nodes-attentive-api",
-	"nodeVersion": "0.1.0",
+	"node": "n8n-nodes-attentive-api.Attentive",
+	"nodeVersion": "0.2.0",
 	"codexVersion": "1.0",
 	"categories": ["Marketing & Growth", "Communication"],
 	"resources": {

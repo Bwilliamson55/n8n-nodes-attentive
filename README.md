@@ -1,4 +1,4 @@
-# n8n-nodes-attentive
+# n8n-nodes-attentive-api
 
 An n8n community node for the [Attentive Mobile](https://www.attentivemobile.com/) API. Handles SMS/email subscriptions, custom events, subscriber attributes, ecommerce tracking, and more — without the usual headaches of wrangling the Attentive API directly.
 
@@ -39,14 +39,14 @@ This node handles all of that for you. Phone formatting, property flattening, id
 Install via the n8n community nodes UI, or with npm:
 
 ```bash
-npm install n8n-nodes-attentive
+npm install n8n-nodes-attentive-api
 ```
 
 ## Credentials
 
 1. In n8n, go to **Credentials** and create a new **Attentive API** credential
 2. Paste your Bearer token from your Attentive custom app into **Default API Key**
-3. Hit **Test** — it calls `GET /v1/me` to verify the token works
+3. Hit **Test** — it calls `GET /v2/me` to verify the token works
 
 That's it for single-account usage. For multi-account, see below.
 
@@ -77,6 +77,12 @@ That's it for single-account usage. For multi-account, see below.
 
 ### Account
 - **Get Info** — Returns your account name, company, and domain. Handy for verifying which account you're talking to, especially in multi-account setups.
+
+### Trigger
+- **Attentive Trigger** — A dedicated trigger node that auto-registers a webhook in Attentive for a specific event type (for example, `sms.subscribed`, `email.opened`, or `custom_attribute.set`) and starts your workflow whenever that event fires. The node handles webhook create/delete on workflow activate/deactivate so you don’t have to manage URLs in the Attentive UI.
+
+### User Properties (V2)
+- **Upsert User** — Uses the `/v2/user/attributes` endpoint to create or update a user and their attributes, identifiers, and subscriptions in one call. This is the most future-proof way to sync profile data with Attentive and matches their v2 API spec.
 
 ## Multi-Account Setup
 
@@ -131,7 +137,7 @@ These are the Attentive API behaviors that tripped us up during development. The
 
 ```dockerfile
 FROM n8nio/n8n:latest
-RUN npm install -g n8n-nodes-attentive
+RUN npm install -g n8n-nodes-attentive-api
 ```
 
 Then rebuild your container. Nodes installed with `-g` won't show in the "Community Nodes" settings page but will appear when you search for "Attentive" in the node picker.
@@ -139,7 +145,7 @@ Then rebuild your container. Nodes installed with `-g` won't show in the "Commun
 If you want to pin a version:
 
 ```dockerfile
-RUN npm install -g n8n-nodes-attentive@0.1.0
+RUN npm install -g n8n-nodes-attentive-api@0.2.0
 ```
 
 ## Development
@@ -155,7 +161,7 @@ npm link
 Then in your n8n installation directory:
 
 ```bash
-npm link n8n-nodes-attentive
+npm link n8n-nodes-attentive-api
 ```
 
 Restart n8n and the node should show up. Use `npm run dev` for watch mode so you don't have to rebuild after every change (you'll still need to restart n8n to pick up changes).

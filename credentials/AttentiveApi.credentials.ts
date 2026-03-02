@@ -42,7 +42,7 @@ export class AttentiveApi implements ICredentialType {
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: 'https://api.attentivemobile.com',
-			url: '/v1/me',
+			url: '/v2/me',
 			method: 'GET',
 		},
 	};

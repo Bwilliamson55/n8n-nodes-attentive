@@ -23,6 +23,10 @@ import { ecommerceOperations, ecommerceFields } from './EcommerceDescription';
 import { identityOperations, identityFields } from './IdentityDescription';
 import { webhookOperations, webhookFields } from './WebhookDescription';
 import { accountOperations, accountFields } from './AccountDescription';
+import {
+	userPropertiesOperations,
+	userPropertiesFields,
+} from './UserPropertiesDescription';
 
 export class Attentive implements INodeType {
 	description: INodeTypeDescription = {
@@ -56,6 +60,7 @@ export class Attentive implements INodeType {
 					{ name: 'Identity', value: 'identity' },
 					{ name: 'Webhook', value: 'webhook' },
 					{ name: 'Account', value: 'account' },
+					{ name: 'User Properties (V2)', value: 'userProperties' },
 				],
 				default: 'subscriber',
 			},
@@ -66,6 +71,7 @@ export class Attentive implements INodeType {
 			...identityOperations,
 			...webhookOperations,
 			...accountOperations,
+			...userPropertiesOperations,
 			...subscriberFields,
 			...customEventFields,
 			...attributeFields,
@@ -73,6 +79,7 @@ export class Attentive implements INodeType {
 			...identityFields,
 			...webhookFields,
 			...accountFields,
+			...userPropertiesFields,
 		],
 	};
 
@@ -149,7 +156,16 @@ export class Attentive implements INodeType {
 				// ----------------------------------------------------------------
 				else if (resource === 'account') {
 					if (operation === 'getInfo') {
-						responseData = await attentiveApiRequest(this, 'GET', '/v1/me', i);
+					responseData = await attentiveApiRequest(this, 'GET', '/v2/me', i);
+				}
+			}
+
+			// ----------------------------------------------------------------
+			// User Properties (V2)
+			// ----------------------------------------------------------------
+			else if (resource === 'userProperties') {
+				if (operation === 'upsert') {
+					responseData = await executeUserPropertiesUpsert(this, i);
 					}
 				}
 
@@ -385,4 +401,78 @@ async function executeWebhook(
 	// update
 	const webhookId = ef.getNodeParameter('webhookId', i) as string;
 	return attentiveApiRequest(ef, 'PUT', `/v1/webhooks/${webhookId}`, i, body);
+}
+
+async function executeUserPropertiesUpsert(
+	ef: IExecuteFunctions,
+	i: number,
+): Promise<IDataObject> {
+	const email = ef.getNodeParameter('email', i, '') as string;
+	const phone = ef.getNodeParameter('phone', i, '') as string;
+
+	const identifiers: IDataObject = {};
+	if (email) identifiers.email = email;
+	if (phone) identifiers.phone = formatPhoneE164(phone);
+
+	const identifiersAdditional = ef.getNodeParameter(
+		'identifiers',
+		i,
+		{},
+	) as IDataObject;
+
+	if (identifiersAdditional.clientUserId) {
+		identifiers.clientUserId = identifiersAdditional.clientUserId;
+	}
+	if (identifiersAdditional.shopifyId) {
+		identifiers.shopifyId = identifiersAdditional.shopifyId;
+	}
+	if (identifiersAdditional.klaviyoId) {
+		identifiers.klaviyoId = identifiersAdditional.klaviyoId;
+	}
+	if (identifiersAdditional.customIdentifiers) {
+		identifiers.customIdentifiers = parseJsonParam(
+			identifiersAdditional.customIdentifiers as string | IDataObject,
+		);
+	}
+
+	const attributesRaw = ef.getNodeParameter(
+		'attributes',
+		i,
+		'{}',
+	) as string | IDataObject;
+	const attributes = parseJsonParam(attributesRaw);
+
+	const subscriptionsRaw = ef.getNodeParameter(
+		'subscriptions',
+		i,
+		'[]',
+	) as string | IDataObject;
+	const subscriptions = parseJsonParam(subscriptionsRaw);
+
+	const body: IDataObject = {};
+	if (Object.keys(attributes).length > 0) {
+		body.attributes = attributes;
+	}
+	if (Object.keys(identifiers).length > 0) {
+		body.identifiers = identifiers;
+	}
+	if (Array.isArray(subscriptions) && subscriptions.length > 0) {
+		body.subscriptions = subscriptions;
+	}
+
+	if (Object.keys(body).length === 0) {
+		throw new Error(
+			'At least one of attributes, identifiers, or subscriptions must be provided for User Properties (V2).',
+		);
+	}
+
+	const resp = await attentiveApiRequestFullResponse(
+		ef,
+		'POST',
+		'/v2/user/attributes',
+		i,
+		body,
+	);
+
+	return { statusCode: resp.statusCode, ...resp.body };
 }
