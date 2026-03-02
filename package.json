@@ -1,5 +1,5 @@
 {
-	"name": "n8n-nodes-attentive",
+	"name": "n8n-nodes-attentive-api",
 	"version": "0.1.0",
 	"description": "An n8n community node for the Attentive Mobile API — subscriptions, custom events, attributes, ecommerce events, identity, and webhooks with multi-account support",
 	"keywords": [
