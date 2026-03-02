@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-attentive",
+	"nodeVersion": "0.1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Growth", "Communication"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://docs.attentivemobile.com/openapi/reference/overview/"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://docs.attentivemobile.com/openapi/reference/overview/"
+			}
+		]
+	}
+}
